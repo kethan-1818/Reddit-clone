@@ -2,6 +2,7 @@ services:
   mysql:
     image: mysql:8.0
     container_name: reddit-clone-mysql
+    restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: mysql
       MYSQL_DATABASE: spring-reddit-clone
@@ -19,15 +20,23 @@ services:
   app:
     build: .
     container_name: reddit-clone-app
+    restart: unless-stopped
     ports:
       - "8080:8080"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/spring-reddit-clone?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=UTC&useLegacyDatetimeCode=false
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: mysql
+      SPRING_PROFILES_ACTIVE: docker
     depends_on:
       mysql:
         condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    container_name: reddit-clone-frontend
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    depends_on:
+      - app
 
 volumes:
   mysql_data:
